@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한자 배틀 · 1:1 · 3인전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .top.solo{padding:.7rem 1rem}
+  .range-box{max-width:720px;margin:1rem auto 0;padding:0 1rem;width:100%}
+  .range-box .filters{margin:0;padding:.7rem .9rem;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .range-title{font-size:.85rem;color:var(--muted);margin-bottom:.1rem}
+</style>
+</head>
+<body>
+<header class="top solo">
+  <div class="brand">
+    <span class="seal">戰</span>
+    <div>
+      <h1>한자 배틀</h1>
+      <p>12~16과 한자 · 성어 타자 대결 (1:1 · 3인전)</p>
+    </div>
+  </div>
+</header>
+
+<div class="range-box" id="rangeBox">
+  <section class="filters">
+    <div class="range-title">📚 출제 범위 <small>(방장 기준으로 출제돼요)</small></div>
+    <div class="chips" id="lessonChips"></div>
+    <div class="chips" id="srcChips"></div>
+  </section>
+</div>
+
+<main>
+  <section id="tab-battle" class="tab active">
+    <div id="bLobby" class="panel">
+      <h2>⚔️ 한자 배틀 <small class="muted">1:1 · 3인전</small></h2>
+      <p class="muted">친구 1~2명과 각자 기기로 접속해요. 나온 한자의 <b>훈음</b>을 먼저 정확히 치면 상대를 공격해요!</p>
+      <div class="row">
+        <label>닉네임 <input id="bName" maxlength="8" placeholder="이름" class="txt"> <small class="muted">↑↓ 캐릭터 변경</small></label>
+      </div>
+      <div class="avatars" id="bAvatars"></div>
+      <div class="lobby-actions">
+        <div class="lob-card">
+          <h3>🏠 방 만들기</h3>
+          <p class="muted">방 코드를 친구에게 알려 주세요.</p>
+          <button id="bCreate" class="primary">방 만들기</button>
+        </div>
+        <div class="lob-card">
+          <h3>🚪 참가하기</h3>
+          <p class="muted">친구가 알려 준 코드 4자리</p>
+          <div class="typein"><input id="bCode" maxlength="4" inputmode="numeric" placeholder="0000"><button id="bJoin" class="primary">참가</button></div>
+        </div>
+      </div>
+      <p id="bLobbyMsg" class="lobby-msg"></p>
+      <details class="rules">
+        <summary>📜 게임 방법</summary>
+        <ul>
+          <li>두 사람 화면에 같은 한자가 나와요. <b>훈음</b>(예: <b>배울 학</b>)을 치고 Enter! 먼저 맞힌 사람이 공격해요.</li>
+          <li>빨리 맞힐수록, 연속으로 맞힐수록(콤보) 피해가 커져요. 가끔 <b>치명타</b>가 터져요.</li>
+          <li>🏯 <b>성어 라운드</b>: 성어·문장이 나오면 <b>독음</b>을 쳐요. 피해가 훨씬 커요!</li>
+          <li>틀리면 잠깐 입력이 막히고 콤보가 끊겨요. 시간이 지나면 힌트가 나와요.</li>
+          <li>맞힐 때마다 ⚡기력이 차요. 숫자키 <b>1~4</b>로 기술을 써요: 💥강타 · 🖌️먹물(상대 화면 가리기) · 🛡️방패 · 🍵회복</li>
+          <li>👥 <b>3인전</b>: 방에 3명이 모이면 3인전! 체력이 0이 되면 탈락하고 관전해요. 마지막까지 남은 사람이 1등. <b>Tab</b>으로 공격할 상대를 고를 수 있어요(기본은 체력이 가장 많은 상대).</li>
+          <li>'좋다 호'처럼 '~다' 꼴로 쳐도 대부분 인정돼요. 뜻이 여러 개인 한자는 다른 뜻으로 써도 정답! (예: 之 → 갈 지, 樂 → 노래 악)</li>
+          <li>⌨️ 키보드만으로: 닉네임 칸에서 ↑↓ 캐릭터, Enter 방 만들기(코드를 넣었으면 참가) · 대기실 Enter 시작 · 게임 중 Enter 제출, 1~4 기술, Tab 상대 고르기, 0 옆 창 접기/펴기, Esc 기권 · 결과 화면 Enter 다시 하기, Esc 나가기</li>
+        </ul>
+      </details>
+    </div>
+
+    <div id="bRoom" class="panel hidden">
+      <h2>대기실</h2>
+      <div class="room-code">방 코드 <b id="bRoomCode">----</b></div>
+      <div class="room-players" id="bRoomPlayers"></div>
+      <div id="bSettings" class="room-settings"></div>
+      <p id="bRoomMsg" class="muted" style="text-align:center"></p>
+      <div class="qfoot">
+        <button id="bLeave" class="ghost red">나가기</button>
+        <button id="bStart" class="primary hidden">게임 시작!</button>
+      </div>
+    </div>
+
+    <div id="bGame" class="hidden">
+      <div class="bmain">
+      <div class="fighters" id="bFighters"></div>
+      <div class="stage" id="bStage">
+        <div class="timerbar"><div id="bTimer"></div></div>
+        <div id="bRoundTag" class="round-tag"></div>
+        <div id="bQ" class="bq"></div>
+        <div id="bHint" class="bhint"></div>
+        <div id="bInk" class="ink"></div>
+        <div id="bBanner" class="bbanner"></div>
+        <div id="bCount" class="bcount"></div>
+      </div>
+      <form id="bForm" class="binput" autocomplete="off"><input id="bAns" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="훈음 입력 후 Enter (예: 배울 학)"><button type="submit" id="bSend" class="bsend" tabindex="-1">⚔️<span> 공격</span></button></form>
+      <div class="skills" id="bSkills"></div>
+      <p id="bTargetTip" class="target-tip hidden">🎯 <b>Tab</b> 키(또는 상대 패널 클릭)로 공격할 상대를 바꿔요 · 자동 = 체력이 가장 많은 상대</p>
+      </div>
+      <aside class="bside">
+        <button id="bSideToggle" class="side-toggle" tabindex="-1" title="옆 창 접기/펴기 (0)"></button>
+        <div class="side-inner">
+          <div class="side-btns">
+            <button id="bMute" class="ghost">🔊 소리</button>
+            <button id="bQuit" class="ghost red">🏳️ 기권 (Esc)</button>
+          </div>
+          <h4>📜 기록</h4>
+          <div id="bLog" class="blog"></div>
+          <div class="side-keys">
+            <b>⌨️ 키보드</b>
+            <div><kbd>Enter</kbd> 답 제출</div>
+            <div><kbd>1</kbd>~<kbd>4</kbd> 기술</div>
+            <div><kbd>Tab</kbd> 공격할 상대 (3인전)</div>
+            <div><kbd>0</kbd> 이 창 접기/펴기</div>
+            <div><kbd>Esc</kbd> 기권</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="bEnd" class="panel hidden"></div>
+  </section>
+</main>
+
+<footer>한자 배틀 · 시험 범위: 12. 공부야 놀자 · 13. 역사 속으로 · 14. 속담 한마디 · 15. 마음에 새기는 글 · 16. 옛사람의 지혜</footer>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="mqtt.min.js"></script>
+<script src="battle.js"></script>
+</body>
+</html>
